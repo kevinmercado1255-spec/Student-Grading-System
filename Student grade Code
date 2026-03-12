@@ -1,0 +1,287 @@
+import tkinter as tk
+from tkinter import ttk, messagebox
+
+
+def calculate_grade():
+    try:
+        sid = entry_id.get()
+        name = entry_name.get()
+        course = combo_course.get()
+        subject = combo_subject.get()
+
+        p = float(entry_prelim.get())
+        m = float(entry_midterm.get())
+        f = float(entry_final.get())
+
+        if p > 100 or m > 100 or f > 100:
+            messagebox.showerror("Invalid Grade", "Grades cannot be higher than 100.")
+            return
+
+        average = (p + m + f) / 3
+
+        if average >= 95:
+            remark = "Excellent"
+            color = "green"
+        elif average >= 85:
+            remark = "Very Good"
+            color = "blue"
+        elif average >= 75:
+            remark = "Good"
+            color = "black"
+        else:
+            remark = "Failed"
+            color = "red"
+
+        res_id.config(text=sid)
+        res_name.config(text=name)
+        res_course.config(text=course)
+        res_subject.config(text=subject)
+        res_average.config(text=f"{average:.2f}")
+        res_remark.config(text=remark, fg=color)
+
+        table.insert("", "end",
+                     values=(sid, name, course, subject,
+                             p, m, f, f"{average:.2f}", remark))
+
+    except:
+        messagebox.showerror("Error", "Please enter valid grades")
+
+
+def clear_fields():
+    entry_id.delete(0, tk.END)
+    entry_name.delete(0, tk.END)
+    entry_prelim.delete(0, tk.END)
+    entry_midterm.delete(0, tk.END)
+    entry_final.delete(0, tk.END)
+
+    combo_course.set("")
+    combo_subject.set("")
+
+    res_id.config(text="")
+    res_name.config(text="")
+    res_course.config(text="")
+    res_subject.config(text="")
+    res_average.config(text="")
+    res_remark.config(text="", fg="black")
+
+
+def delete_selected():
+    selected = table.selection()
+
+    if not selected:
+        messagebox.showwarning("Select Record", "Please select a record to delete.")
+        return
+
+    table.delete(selected)
+
+
+def clear_all():
+    for row in table.get_children():
+        table.delete(row)
+
+
+def edit_selected():
+    selected = table.selection()
+
+    if not selected:
+        messagebox.showwarning("Select Record", "Please select a record to edit.")
+        return
+
+    values = table.item(selected)["values"]
+
+    clear_fields()
+
+    entry_id.insert(0, values[0])
+    entry_name.insert(0, values[1])
+    combo_course.set(values[2])
+    combo_subject.set(values[3])
+    entry_prelim.insert(0, values[4])
+    entry_midterm.insert(0, values[5])
+    entry_final.insert(0, values[6])
+
+    table.delete(selected)
+
+
+def exit_program():
+    root.destroy()
+
+
+root = tk.Tk()
+root.title("Student Grading System")
+root.geometry("400x700")
+root.resizable(True, True)
+root.configure(bg="#ffffff")
+
+title = tk.Label(root,
+                 text="STUDENT GRADING SYSTEM",
+                 font=("Arial", 18, "bold"),
+                 bg="#ffffff")
+title.pack(pady=10)
+
+frame_top = tk.Frame(root,
+                     bg="#cce6ff",
+                     bd=2,
+                     relief="groove",
+                     padx=10,
+                     pady=10)
+frame_top.pack(pady=10, padx=20, fill="x")
+
+tk.Label(frame_top, text="Student ID", bg="#cce6ff").grid(row=0, column=0)
+entry_id = tk.Entry(frame_top)
+entry_id.grid(row=0, column=1)
+
+tk.Label(frame_top, text="Student Name", bg="#cce6ff").grid(row=1, column=0)
+entry_name = tk.Entry(frame_top)
+entry_name.grid(row=1, column=1)
+
+tk.Label(frame_top, text="Course", bg="#cce6ff").grid(row=0, column=2)
+combo_course = ttk.Combobox(frame_top,
+                            values=["BSCS", "BSIT", "BSCE", "BSBA"],
+                            state="readonly")
+combo_course.grid(row=0, column=3)
+
+tk.Label(frame_top, text="Subject", bg="#cce6ff").grid(row=1, column=2)
+
+combo_subject = ttk.Combobox(
+    frame_top,
+    values=[
+        "Computer Programming",
+        "Data Structure and Algorithm",
+        "Path Fit",
+        "ArtApp",
+        "SciTech",
+        "DisMath",
+        "UTS"
+    ],
+    state="readonly",
+    width=25
+)
+combo_subject.grid(row=1, column=3)
+
+frame_middle = tk.Frame(root,
+                        bg="#d9f2d9",
+                        bd=2,
+                        relief="groove",
+                        padx=10,
+                        pady=10)
+frame_middle.pack(pady=10, padx=20, fill="x")
+
+tk.Label(frame_middle, text="Prelim", bg="#d9f2d9").grid(row=0, column=0)
+entry_prelim = tk.Entry(frame_middle, width=8)
+entry_prelim.grid(row=0, column=1)
+
+tk.Label(frame_middle, text="Midterm", bg="#d9f2d9").grid(row=0, column=2)
+entry_midterm = tk.Entry(frame_middle, width=8)
+entry_midterm.grid(row=0, column=3)
+
+tk.Label(frame_middle, text="Final", bg="#d9f2d9").grid(row=0, column=4)
+entry_final = tk.Entry(frame_middle, width=8)
+entry_final.grid(row=0, column=5)
+
+frame_buttons = tk.Frame(root, bg="#ffffff")
+frame_buttons.pack(pady=10)
+
+tk.Button(frame_buttons,
+          text="Calculate",
+          bg="green",
+          fg="white",
+          width=12,
+          command=calculate_grade).grid(row=0, column=0, padx=10)
+
+tk.Button(frame_buttons,
+          text="Clear",
+          bg="orange",
+          fg="white",
+          width=12,
+          command=clear_fields).grid(row=0, column=1, padx=10)
+
+tk.Button(frame_buttons,
+          text="Exit",
+          bg="red",
+          fg="white",
+          width=12,
+          command=exit_program).grid(row=0, column=2, padx=10)
+
+frame_result = tk.LabelFrame(root,
+                             text="Result",
+                             bg="#fff7cc",
+                             padx=20,
+                             pady=10)
+frame_result.pack(pady=10, fill="x", padx=20)
+
+tk.Label(frame_result, text="Student ID:", bg="#fff7cc").grid(row=0, column=0, sticky="w")
+res_id = tk.Label(frame_result, text="", bg="#fff7cc")
+res_id.grid(row=0, column=1)
+
+tk.Label(frame_result, text="Name:", bg="#fff7cc").grid(row=1, column=0, sticky="w")
+res_name = tk.Label(frame_result, text="", bg="#fff7cc")
+res_name.grid(row=1, column=1)
+
+tk.Label(frame_result, text="Course:", bg="#fff7cc").grid(row=2, column=0, sticky="w")
+res_course = tk.Label(frame_result, text="", bg="#fff7cc")
+res_course.grid(row=2, column=1)
+
+tk.Label(frame_result, text="Subject:", bg="#fff7cc").grid(row=3, column=0, sticky="w")
+res_subject = tk.Label(frame_result, text="", bg="#fff7cc")
+res_subject.grid(row=3, column=1)
+
+tk.Label(frame_result, text="Average:", bg="#fff7cc").grid(row=4, column=0, sticky="w")
+res_average = tk.Label(frame_result, text="", bg="#fff7cc")
+res_average.grid(row=4, column=1)
+
+tk.Label(frame_result, text="Remark:", bg="#fff7cc").grid(row=5, column=0, sticky="w")
+res_remark = tk.Label(frame_result,
+                      text="",
+                      font=("Arial", 10, "bold"),
+                      bg="#fff7cc")
+res_remark.grid(row=5, column=1)
+
+frame_table = tk.LabelFrame(root,
+                            text="Student Records (History)",
+                            bg="#ffffff",
+                            padx=10,
+                            pady=10)
+frame_table.pack(fill="both", expand=True, padx=20, pady=10)
+
+columns = ("ID", "Name", "Course", "Subject",
+           "Prelim", "Midterm", "Final",
+           "Average", "Remark")
+
+scrollbar = ttk.Scrollbar(frame_table, orient="vertical")
+
+table = ttk.Treeview(frame_table,
+                     columns=columns,
+                     show="headings",
+                     yscrollcommand=scrollbar.set)
+
+scrollbar.config(command=table.yview)
+
+scrollbar.pack(side="right", fill="y")
+table.pack(fill="both", expand=True)
+
+for col in columns:
+    table.heading(col, text=col)
+    table.column(col, width=80, anchor="center")
+
+frame_table_buttons = tk.Frame(root, bg="#ffffff")
+frame_table_buttons.pack(pady=5)
+
+tk.Button(frame_table_buttons,
+          text="Delete Selected",
+          bg="red",
+          fg="white",
+          command=delete_selected).grid(row=0, column=0, padx=10)
+
+tk.Button(frame_table_buttons,
+          text="Clear All",
+          bg="gray",
+          fg="white",
+          command=clear_all).grid(row=0, column=1, padx=10)
+
+tk.Button(frame_table_buttons,
+          text="Edit Selected",
+          bg="blue",
+          fg="white",
+          command=edit_selected).grid(row=0, column=2, padx=10)
+
+root.mainloop()
